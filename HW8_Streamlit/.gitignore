@@ -1,0 +1,8 @@
+# Generated files and optional local virtual environments.
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Never publish local Streamlit secrets if you add any later.
+.streamlit/secrets.toml

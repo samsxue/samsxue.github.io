@@ -1,0 +1,6 @@
+# Direct dependencies: installed versions used to verify this starter.
+# pip installs their dependencies automatically.
+streamlit==1.66.1
+pandas==3.0.6
+networkx==3.7
+altair==6.3.0

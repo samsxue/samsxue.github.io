@@ -1,0 +1,178 @@
+HOW THE FACEBOOK VISUALIZATION PAGE WORKS
+=========================================
+
+Run only this command:
+
+    python -m streamlit run app.py
+
+The page reads facebook_combined.txt each time app.py runs.
+
+
+1. FILE RESPONSIBILITIES
+-------------------------
+
+facebook_combined.txt  -> Original pairs of connected person IDs.
+graph_data.py          -> Read the file and calculate each person's degree.
+app.py                 -> Page layout, controls, chart input tables, writeups.
+plot_1.py              -> Build the first Altair chart and return it.
+plot_2.py              -> Build the second Altair chart and return it.
+
+The chart files return charts; app.py displays them with st.altair_chart().
+
+
+2. WATERFALL: THE CURRENT CODE
+------------------------------
+
+    Start app.py
+         |
+         v
+    Import load_network, make_plot_1, and make_plot_2
+         |
+         v
+    Display the page title and introduction
+         |
+         v
+    Find facebook_combined.txt beside app.py
+    If missing: show an error and stop
+         |
+         v
+    Call load_network(data_path) in graph_data.py
+         |
+         v
+    pandas reads the edge list as edges (source, target)
+    Stack both columns into endpoints (one column named node)
+    Count appearances: counts = endpoints.groupby("node").size()
+    Make a table: nodes = counts.reset_index(name="degree")
+         |
+         v
+    Return edges and nodes to app.py
+    nodes is a table with columns: node, degree
+         |
+         v
+    Show the total number of people and connections
+    Checkbox optionally shows the first 10 rows of nodes
+         |
+         v
+    CHART 1: slider chooses the number of people to display
+         |
+         v
+    Sort nodes by highest degree; keep the first N rows as shown_people
+    Ties are resolved by ID from low to high
+         |
+         v
+    make_plot_1(shown_people) in plot_1.py -> return an Altair bar chart
+         |
+         v
+    Display chart 1 and its writeup in app.py
+         |
+         v
+    CHART 2: start again from ALL people in nodes
+    Read the degree-range slider and Linear/Logarithmic dropdown
+         |
+         v
+    Keep people in that degree range
+    Count how many people have each degree -> degree_counts
+         |
+         v
+    If empty: ask the viewer to widen the range
+    Otherwise: make_plot_2(degree_counts, axis_scale) in plot_2.py
+         |
+         v
+    Return and display the Altair scatter plot
+    Show included-person count, writeup 2, and the source link
+         |
+         v
+    Wait for the viewer's next action
+
+Chart 1's top-N slider does not filter chart 2.
+Both use degrees counted from BOTH columns of the complete file.
+No NetworkX methods are used by the current page.
+
+
+3. WHAT DO THE TABLES MEAN?
+----------------------------
+
+The input file has one row per CONNECTION.
+Each row names two connected people; the numbers are IDs, not coordinates.
+
+edges is a pandas table with columns source and target.
+Each row records one connection. len(edges) is the number of connections.
+
+endpoints is an intermediate pandas table with one column: node.
+Every edge contributes two rows, one for each person at its ends.
+For example, edges (0, 1) and (2, 0) produce IDs [0, 2, 1, 0].
+groupby("node").size() counts 0 twice, 1 once, and 2 once.
+
+nodes has one row per PERSON.
+    node = anonymized person ID.
+    degree = number of that person's connections in the supplied network.
+    This is calculated in graph_data.py BEFORE app.py sorts the rows.
+    len(nodes) is the number of distinct people.
+
+shown_people has the same node/degree columns, keeping only the top N people.
+Each bar in chart 1 is one person.
+
+degree_counts has one row per OBSERVED DEGREE.
+    degree = a connection count.
+    people = how many people have exactly that connection count.
+
+For example, if three people have degrees 2, 2, and 5:
+
+    nodes                       degree_counts
+    node    degree              degree    people
+       A         2                   2         2
+       B         2                   5         1
+       C         5
+
+Here A/B/C are illustrative labels; the actual file uses integer IDs.
+Chart 2 has two dots for these three people. Unobserved degrees are omitted.
+
+The input file lists each undirected edge once and has no self-connections.
+For this file, each endpoint appearance counts one connection for that person.
+Counting only one column would miss the person's appearances in the other.
+
+Filtering people does not remove edges or recalculate degrees.
+It only changes which rows are displayed or counted.
+
+
+4. THE INTERACTION LOOP
+------------------------
+
+    Viewer changes a Streamlit checkbox, slider, or dropdown
+                            |
+                            v
+    Streamlit reruns app.py from top to bottom
+                            |
+                            v
+    Read both endpoint columns and count degrees with pandas groupby again
+                            |
+                            v
+    Apply the current control choices and build the charts
+                            |
+                            v
+    Update the page -> wait for the next control change -> repeat
+
+You do not write a while-loop. Streamlit manages this repetition.
+
+Altair hover and chart 2's zoom/pan happen in the browser.
+Those interactions do not rerun app.py in this setup.
+
+
+5. WHAT TO EDIT
+----------------
+
+Page text, writeups, controls, sorting/filtering/grouping -> app.py
+Reading the file and counting endpoint appearances      -> graph_data.py
+First chart's marks, axes, and tooltips                  -> plot_1.py
+Second chart's marks, axes, and tooltips                 -> plot_2.py
+
+Writeups are inside st.markdown's triple-quoted strings in app.py.
+Complete their observation prompts using findings from the real charts.
+
+The longer graph notes and unused neighborhood/layout functions are saved
+in _previous_version/graph_data.py. They are not used by this page.
+README.md and this file are instructions; requirements.txt lists packages.
+
+The page has no caching or file-change tracking. If repeated loading becomes
+slow later, caching can be added around load_network() without changing
+the chart files. See the short optional note in README.md.
