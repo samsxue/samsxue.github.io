@@ -1,35 +1,30 @@
 ---
-# CHANGE 3 - Project information: YAML describes this project page.
-# layout selects the theme template; permalink gives the page its address.
-layout: page
 name: Online Retail Country Dashboard
-title: Online Retail Country Dashboard
 tools: [Python, pandas, Plotly, Streamlit]
+image:
 description: "Country comparisons, monthly trends, and purchasing seasonality in Online Retail."
-permalink: /projects/online-retail/
-# CHANGE 6 - Course template scripts: these files already exist in assets/js.
-# The footer loads each file listed here, just as in the example project.
 custom_js:
   - vega.min
   - vega-lite.min
   - vega-embed.min
   - justcharts
+layout: page
+title: Online Retail Country Dashboard
+permalink: /projects/online-retail/
 ---
+
+# Online Retail Country Dashboard
 
 [Open the interactive dashboard in a separate tab](https://is445-data-visualization-final-project-part-3.streamlit.app/)
 
 **IS445 Final Project Part 3**
 
-<!-- CHANGE 7 - Embedded dashboard: the existing Streamlit app runs inside this page. -->
 <iframe src="https://is445-data-visualization-final-project-part-3.streamlit.app/?embed=true&amp;embed_options=show_toolbar" title="Online Retail interactive dashboard" width="100%" height="1000" style="border:0;" allow="fullscreen" allowfullscreen></iframe>
 
 Use the menus above the charts to change metrics and include the UK. Use the monthly trend slider to zoom into a date range. If the dashboard does not load here, use the separate-tab link above.
 
 Dataset: [UCI Online Retail, Daqing Chen (2015)](https://doi.org/10.24432/C5BW33), licensed under CC BY 4.0.
 
-<!-- CHANGE 4 - Project writeup: ordinary Markdown text on this separate page.
-     ## makes a heading. Blank lines separate paragraphs.
-     Editing this page does not edit the writeup already inside the Streamlit app. -->
 ## Project writeup
 
 The shop in this data is a small online store in the United Kingdom that sells gifts and homeware. The data covers every sale from 1 December 2010 to 9 December 2011. Each row is one item on one order, along with the price, the date, and the country the buyer lives in. Before making the charts, we took out returns, cancelled orders, and fees like postage. That left about 528,000 rows. The UK makes up about 85% of the shop's money. That is so much bigger than everywhere else that the bar chart and the line chart hide it at first. You can turn it back on with a button.
@@ -40,10 +35,12 @@ The second chart is a line chart of sales by month, with one line for each part 
 
 The third chart is a grid of coloured squares. Each row is a country and each column is a month. A dark square means that country bought a lot that month, compared with its own best month. A light square means it was a quiet month. We used shades of one colour because the grid only shows more or less, not different kinds of things. Many countries are darkest in October or November 2011, so that seems to be when they buy the most. We can't tell the reason from this data. The last column is light because December is only partly covered.
 
-<!-- CHANGE 5 - Data and Analysis buttons: ordinary links styled to look like buttons.
-     href is the destination. The words between the a tags are the visible label.
-     These buttons need no JavaScript or additional files. -->
-<div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px;">
-  <a href="https://github.com/samsxue/IS445-Data-Visualization-Final-Project-Part-3/blob/main/Online%20Retail.xlsx" style="display: inline-block; padding: 10px 16px; border: 1px solid #2a7ae2; border-radius: 4px;">The Data</a>
-  <a href="https://github.com/samsxue/IS445-Data-Visualization-Final-Project-Part-3/blob/main/final%203.1%20code.py" style="display: inline-block; padding: 10px 16px; border: 1px solid #2a7ae2; border-radius: 4px;">The Analysis</a>
+## Search The Data & Methods
+
+<div class="left">
+{% include elements/button.html link="https://github.com/samsxue/IS445-Data-Visualization-Final-Project-Part-3/blob/main/Online%20Retail.xlsx" text="The Data" %}
+</div>
+
+<div class="right">
+{% include elements/button.html link="https://github.com/samsxue/IS445-Data-Visualization-Final-Project-Part-3/blob/main/final%203.1%20code.py" text="The Analysis" %}
 </div>
